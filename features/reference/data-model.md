@@ -1,6 +1,6 @@
 # Data Model Reference
 
-**Status:** current on `dev` after Feature 2.
+**Status:** current on `dev` after Feature 3.
 
 ## Tables
 
@@ -40,9 +40,25 @@
 | `createdAt` | DATE | Sequelize timestamp |
 | `updatedAt` | DATE | Sequelize timestamp |
 
+### `todos`
+
+| Field | Type | Rules |
+|-------|------|-------|
+| `id` | INTEGER PK | Auto-increment |
+| `listId` | INTEGER FK | Required; references `lists.id`; cascade delete |
+| `title` | STRING(255) | Required; trimmed; max 255 characters |
+| `completed` | BOOLEAN | Default `false` |
+| `userId` | INTEGER FK | Required; references `users.id`; set from the session |
+| `createdAt` | DATE | Sequelize timestamp |
+| `updatedAt` | DATE | Sequelize timestamp |
+
 ## Associations
 
 - `User hasMany Session` (`userId`)
 - `Session belongsTo User` (`userId`)
 - `User hasMany List` (`userId`)
 - `List belongsTo User` (`userId`)
+- `User hasMany Todo` (`userId`)
+- `Todo belongsTo User` (`userId`)
+- `List hasMany Todo` (`listId`, on delete cascade)
+- `Todo belongsTo List` (`listId`)

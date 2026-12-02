@@ -28,3 +28,10 @@
 | The dashboard is one lists view with add, rename, and delete dialogs | `Dashboard.vue` | Feature 2 FR-007 |
 | Another user's list returns `404`, not `403` | List controller | Feature 2 ownership |
 | `MenuBar` shows the signed-in name and Sign out, and is hidden on login and register | `App.vue`, `MenuBar.vue` | Feature 2 screens |
+| A todo belongs to one list and one user; create checks the parent list | `getAccessibleListOrNull` and todo create | Feature 3 FR-002, FR-004, FR-005 |
+| Todo titles are trimmed; empty titles are rejected | Todo controller and add-item form | Feature 3 FR-006 |
+| New todos start incomplete | `completed: false` on create | Feature 3 FR-007 |
+| Deleting a list deletes its todos | List `hasMany` Todo `onDelete: CASCADE` | Feature 3 FR-008 |
+| Todos sort incomplete first, then oldest first | `order` on the todo query | Feature 3 FR-009 |
+| Items open from a list row in a dialog; add, edit, and delete use nested dialogs | `Dashboard.vue` | Feature 3 FR-010 |
+| Another user's todo returns `404`, not `403` | Todo controller | Feature 3 ownership |
