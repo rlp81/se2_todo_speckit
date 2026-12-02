@@ -37,6 +37,20 @@ export const authenticate = async (req, res, next) => {
   }
 };
 
+export const getAccessibleListOrNull = async (req, listId) => {
+  const id = parseInt(listId, 10);
+
+  if (Number.isNaN(id)) {
+    return null;
+  }
+
+  const row = await db.list.findOne({
+    where: { id, userId: req.user.id },
+  });
+
+  return row ?? null;
+};
+
 export const requireAdmin = (req, res, next) => {
   if (req.user?.role === "admin" || req.user?.role === "superadmin") {
     return next();
