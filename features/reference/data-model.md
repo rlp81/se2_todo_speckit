@@ -1,6 +1,6 @@
 # Data Model Reference
 
-**Status:** current on `dev` after Feature 3.
+**Status:** current on `dev` after Feature 4.
 
 ## Tables
 
@@ -14,7 +14,7 @@
 | `email` | STRING | Required, unique |
 | `username` | STRING(100) | Required, unique; stored lowercase |
 | `password` | STRING(255) | Required; bcrypt hash only; excluded from the default scope |
-| `role` | STRING(20) | Default `worker` |
+| `role` | STRING(20) | Default `worker`; not editable from profile |
 | `createdAt` | DATE | Sequelize timestamp |
 | `updatedAt` | DATE | Sequelize timestamp |
 

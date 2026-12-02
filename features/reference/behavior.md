@@ -35,3 +35,9 @@
 | Todos sort incomplete first, then oldest first | `order` on the todo query | Feature 3 FR-009 |
 | Items open from a list row in a dialog; add, edit, and delete use nested dialogs | `Dashboard.vue` | Feature 3 FR-010 |
 | Another user's todo returns `404`, not `403` | Todo controller | Feature 3 ownership |
+| A user can read and update only their own profile | `getAccessibleUserOrNull` | Feature 4 FR-002, FR-003 |
+| Profile text is trimmed; username is stored lowercase; optional password is hashed when present | User controller | Feature 4 FR-004, FR-005, FR-006 |
+| Profile responses omit the password hash | User default scope | Feature 4 FR-007 |
+| A successful profile save refreshes `localStorage` `user` and dispatches `user-logged-in` | `MenuBar.vue` | Feature 4 FR-008 |
+| Edit Profile uses shared `emailRules` | `validation.js` | Feature 4 FR-009 |
+| Log out lives in the profile menu; the menu bar has no Sign out button | `MenuBar.vue` | Feature 4 US-4.3, US-4.4 |
