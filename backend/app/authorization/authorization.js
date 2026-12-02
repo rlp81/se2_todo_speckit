@@ -65,6 +65,17 @@ export const getAccessibleTodoOrNull = async (req, todoId) => {
   return row ?? null;
 };
 
+export const getAccessibleUserOrNull = async (req, userId) => {
+  const id = parseInt(userId, 10);
+
+  if (Number.isNaN(id) || id !== req.user.id) {
+    return null;
+  }
+
+  const row = await db.user.findByPk(id);
+  return row ?? null;
+};
+
 export const requireAdmin = (req, res, next) => {
   if (req.user?.role === "admin" || req.user?.role === "superadmin") {
     return next();
