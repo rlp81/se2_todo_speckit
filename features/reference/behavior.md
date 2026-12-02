@@ -20,4 +20,11 @@
 | Missing or expired token → `401` "Unauthorized!"; the client clears `localStorage` key `user` and redirects to login | `authenticate` and axios interceptor | Feature 1 edge cases |
 | Password shorter than 8 characters is rejected | Register form and controller | Feature 1 US-1.1 |
 | Protected routes require a `user.token` in `localStorage`; login and register redirect home when a session exists | `router.beforeEach` | Feature 1 US-1.3, US-1.5 |
-| Feature 1 home is a welcome placeholder with a Sign out button and no menu bar | `Home.vue` | Feature 1 screens |
+| Feature 1 home is a welcome placeholder with a Sign out button and no menu bar | Replaced in Feature 2 by the lists dashboard and `MenuBar` | Feature 1 screens, Feature 2 screens |
+| Lists belong to one user and every read, update, and delete filters on `userId` | `getAccessibleListOrNull` and list queries | Feature 2 FR-002, FR-003 |
+| Create sets `userId` from the session and ignores a body `userId` | `list.controller.js` create | Feature 2 FR-004 |
+| List names are trimmed; empty names are rejected; names over 100 characters are rejected | List controller and dashboard form | Feature 2 FR-005 |
+| Lists are returned alphabetically by name | `order: [["name", "ASC"]]` | Feature 2 FR-006 |
+| The dashboard is one lists view with add, rename, and delete dialogs | `Dashboard.vue` | Feature 2 FR-007 |
+| Another user's list returns `404`, not `403` | List controller | Feature 2 ownership |
+| `MenuBar` shows the signed-in name and Sign out, and is hidden on login and register | `App.vue`, `MenuBar.vue` | Feature 2 screens |

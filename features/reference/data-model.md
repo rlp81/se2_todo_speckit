@@ -1,6 +1,6 @@
 # Data Model Reference
 
-**Status:** current on `dev` after Feature 1.
+**Status:** current on `dev` after Feature 2.
 
 ## Tables
 
@@ -30,7 +30,19 @@
 | `createdAt` | DATE | Sequelize timestamp |
 | `updatedAt` | DATE | Sequelize timestamp |
 
+### `lists`
+
+| Field | Type | Rules |
+|-------|------|-------|
+| `id` | INTEGER PK | Auto-increment |
+| `name` | STRING(100) | Required; trimmed; max 100 characters |
+| `userId` | INTEGER FK | Required; references `users.id`; set from the session |
+| `createdAt` | DATE | Sequelize timestamp |
+| `updatedAt` | DATE | Sequelize timestamp |
+
 ## Associations
 
 - `User hasMany Session` (`userId`)
 - `Session belongsTo User` (`userId`)
+- `User hasMany List` (`userId`)
+- `List belongsTo User` (`userId`)

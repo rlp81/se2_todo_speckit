@@ -1,6 +1,6 @@
 # API Reference
 
-**Status:** current on `dev` after Feature 1.
+**Status:** current on `dev` after Feature 2.
 
 API mount path is `/todo` (see `backend/server.js`).
 
@@ -12,7 +12,10 @@ API mount path is `/todo` (see `backend/server.js`).
 | `POST` | `/todo/register` | No | Create a user and session |
 | `POST` | `/todo/login` | No | Authenticate and return a session |
 | `POST` | `/todo/logout` | Yes | Invalidate the current session |
-| `GET` | `/todo/lists` | Yes | Lists owned by the caller (empty until Feature 2) |
+| `GET` | `/todo/lists` | Yes | Lists owned by the caller, alphabetical by name |
+| `POST` | `/todo/lists` | Yes | Create a list owned by the caller |
+| `PUT` | `/todo/lists/:listId` | Yes | Rename an owned list |
+| `DELETE` | `/todo/lists/:listId` | Yes | Delete an owned list |
 
 ### `POST /todo/register`
 
@@ -51,6 +54,14 @@ Success `200`: same payload shape as register.
 ### `POST /todo/logout`
 
 Success `200`: `{ "message": "Signed out." }`
+
+### List body
+
+Create and rename: `{ "name": "Groceries" }`. A `userId` in the body is ignored.
+
+List object: `id`, `name`, `userId`, `createdAt`, `updatedAt`.
+
+Cross-user list access: `404` `{ "message": "List with id=<id> not found." }`.
 
 ## Conventions
 
