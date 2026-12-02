@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, ref } from "vue";
 import todoServices from "../services/todoServices.js";
+import { formatDueDate, isTodoOverdue, optionalDueDateRules, toDateInputValue } from "../config/validation.js";
 
 const lists = ref([]);
 const loading = ref(true);
@@ -25,6 +26,8 @@ const editItemOpen = ref(false);
 const deleteItemOpen = ref(false);
 const itemTitle = ref("");
 const editItemTitle = ref("");
+const dueDate = ref("");
+const editDueDate = ref("");
 const selectedTodo = ref(null);
 const addItemForm = ref(null);
 const editItemForm = ref(null);
@@ -149,6 +152,7 @@ async function openItems(list) {
 
 function openAddItem() {
   itemTitle.value = "";
+  dueDate.value = "";
   itemError.value = "";
   addItemOpen.value = true;
 }
@@ -164,7 +168,10 @@ async function createTodo() {
   saving.value = true;
 
   try {
-    await todoServices.createTodo(activeList.value.id, { title: itemTitle.value.trim() });
+    await todoServices.createTodo(activeList.value.id, {
+      title: itemTitle.value.trim(),
+      dueDate: dueDate.value || null,
+    });
     addItemOpen.value = false;
     await loadTodos();
   } catch (err) {
@@ -177,6 +184,7 @@ async function createTodo() {
 function openEditItem(todo) {
   selectedTodo.value = todo;
   editItemTitle.value = todo.title;
+  editDueDate.value = toDateInputValue(todo.dueDate);
   itemError.value = "";
   editItemOpen.value = true;
 }
@@ -192,7 +200,10 @@ async function saveTodo() {
   saving.value = true;
 
   try {
-    await todoServices.updateTodo(selectedTodo.value.id, { title: editItemTitle.value.trim() });
+    await todoServices.updateTodo(selectedTodo.value.id, {
+      title: editItemTitle.value.trim(),
+      dueDate: editDueDate.value || null,
+    });
     editItemOpen.value = false;
     await loadTodos();
   } catch (err) {
@@ -360,6 +371,13 @@ onMounted(loadLists);
             >
               {{ todo.title }}
             </v-list-item-title>
+            <span
+              v-if="todo.dueDate"
+              class="todo-due text-body-2 ml-4"
+              :class="{ 'text-error': isTodoOverdue(todo) }"
+            >
+              {{ formatDueDate(todo.dueDate) }}
+            </span>
             <template #append>
               <v-btn icon size="small" variant="text" aria-label="Edit todo" @click="openEditItem(todo)">
                 <v-icon>mdi-pencil</v-icon>
@@ -383,6 +401,12 @@ onMounted(loadLists);
         <v-alert v-if="itemError && addItemOpen" type="error" class="mb-4">{{ itemError }}</v-alert>
         <v-form ref="addItemForm" @submit.prevent="createTodo">
           <v-text-field v-model="itemTitle" label="Todo title" :rules="titleRules" />
+          <v-text-field
+            v-model="dueDate"
+            label="Due date"
+            type="date"
+            :rules="optionalDueDateRules"
+          />
           <v-card-actions class="px-0">
             <v-spacer />
             <v-btn variant="text" color="secondary" @click="addItemOpen = false">Cancel</v-btn>
@@ -400,6 +424,12 @@ onMounted(loadLists);
         <v-alert v-if="itemError && editItemOpen" type="error" class="mb-4">{{ itemError }}</v-alert>
         <v-form ref="editItemForm" @submit.prevent="saveTodo">
           <v-text-field v-model="editItemTitle" label="Todo title" :rules="titleRules" />
+          <v-text-field
+            v-model="editDueDate"
+            label="Due date"
+            type="date"
+            :rules="optionalDueDateRules"
+          />
           <v-card-actions class="px-0">
             <v-spacer />
             <v-btn variant="text" color="secondary" @click="editItemOpen = false">Cancel</v-btn>
