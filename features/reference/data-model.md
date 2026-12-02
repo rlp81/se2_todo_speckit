@@ -1,13 +1,36 @@
 # Data Model Reference
 
-**Status:** empty starter — no application tables yet.
-
-Update this file when a feature that defines schema merges to `dev`.
+**Status:** current on `dev` after Feature 1.
 
 ## Tables
 
-*(none)*
+### `users`
+
+| Field | Type | Rules |
+|-------|------|-------|
+| `id` | INTEGER PK | Auto-increment |
+| `fName` | STRING | Required |
+| `lName` | STRING | Required |
+| `email` | STRING | Required, unique |
+| `username` | STRING(100) | Required, unique; stored lowercase |
+| `password` | STRING(255) | Required; bcrypt hash only; excluded from the default scope |
+| `role` | STRING(20) | Default `worker` |
+| `createdAt` | DATE | Sequelize timestamp |
+| `updatedAt` | DATE | Sequelize timestamp |
+
+### `sessions`
+
+| Field | Type | Rules |
+|-------|------|-------|
+| `id` | INTEGER PK | Auto-increment |
+| `token` | STRING(512) | Required |
+| `email` | STRING | Required |
+| `expirationDate` | DATE | Required; 24 hours from creation |
+| `userId` | INTEGER FK | Required, references `users.id` |
+| `createdAt` | DATE | Sequelize timestamp |
+| `updatedAt` | DATE | Sequelize timestamp |
 
 ## Associations
 
-*(none)*
+- `User hasMany Session` (`userId`)
+- `Session belongsTo User` (`userId`)
