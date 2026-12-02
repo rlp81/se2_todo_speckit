@@ -1,8 +1,54 @@
-/**
- * Authorization helpers — implement when Feature auth is specified.
- * See .cursor/rules/auth-patterns.mdc and security.mdc.
- */
+import db from "../models/index.js";
+import logger from "../config/logger.js";
 
-export function authenticate() {
-  throw new Error("authenticate() not implemented — add per feature auth spec");
-}
+const { Op } = db.Sequelize;
+
+export const authenticate = async (req, res, next) => {
+  const header = req.headers.authorization || "";
+  const token = header.startsWith("Bearer ") ? header.slice("Bearer ".length).trim() : "";
+
+  if (!token) {
+    return res.status(401).send({ message: "Unauthorized!" });
+  }
+
+  try {
+    const session = await db.session.findOne({
+      where: {
+        token,
+        expirationDate: { [Op.gte]: new Date() },
+      },
+      include: [{ model: db.user }],
+    });
+
+    if (!session?.user) {
+      return res.status(401).send({ message: "Unauthorized!" });
+    }
+
+    req.user = {
+      id: session.user.id,
+      role: session.user.role,
+      organizationId: null,
+    };
+
+    return next();
+  } catch (err) {
+    logger.error(`Authentication failed: ${err.message}`);
+    return res.status(401).send({ message: "Unauthorized!" });
+  }
+};
+
+export const requireAdmin = (req, res, next) => {
+  if (req.user?.role === "admin" || req.user?.role === "superadmin") {
+    return next();
+  }
+
+  return res.status(403).send({ message: "Require Admin Role!" });
+};
+
+export const requireSuperAdmin = (req, res, next) => {
+  if (req.user?.role === "superadmin") {
+    return next();
+  }
+
+  return res.status(403).send({ message: "Require Super Admin Role!" });
+};
