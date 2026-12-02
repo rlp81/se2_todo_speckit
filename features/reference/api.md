@@ -1,6 +1,6 @@
 # API Reference
 
-**Status:** current on `dev` after Feature 3.
+**Status:** current on `dev` after Feature 4.
 
 API mount path is `/todo` (see `backend/server.js`).
 
@@ -20,6 +20,8 @@ API mount path is `/todo` (see `backend/server.js`).
 | `POST` | `/todo/lists/:listId/todos` | Yes | Add a todo to an owned list |
 | `PUT` | `/todo/todos/:id` | Yes | Update an owned todo title and/or completed |
 | `DELETE` | `/todo/todos/:id` | Yes | Delete an owned todo |
+| `GET` | `/todo/users/:id` | Yes | The caller's own profile |
+| `PUT` | `/todo/users/:id` | Yes | Update the caller's own profile |
 
 ### `POST /todo/register`
 
@@ -74,6 +76,10 @@ Todo object: `id`, `listId`, `title`, `completed`, `userId`, `createdAt`, `updat
 Todos are ordered incomplete first, then `createdAt` ascending.
 
 Cross-user todo access: `404` `{ "message": "Todo with id=<id> not found." }`.
+
+Profile update body: `fName`, `lName`, `email`, `username`, and optional `password`. Username is stored lowercase. Password is omitted to leave the current hash unchanged. The response never includes `password`.
+
+Cross-user profile access: `404` `{ "message": "User with id=<id> not found." }`.
 
 ## Conventions
 
