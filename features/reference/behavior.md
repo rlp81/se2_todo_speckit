@@ -41,3 +41,8 @@
 | A successful profile save refreshes `localStorage` `user` and dispatches `user-logged-in` | `MenuBar.vue` | Feature 4 FR-008 |
 | Edit Profile uses shared `emailRules` | `validation.js` | Feature 4 FR-009 |
 | Log out lives in the profile menu; the menu bar has no Sign out button | `MenuBar.vue` | Feature 4 US-4.3, US-4.4 |
+| Due date is optional; `null` means no due date | Todo create and update | Feature 5 FR-002 |
+| Due dates are calendar dates stored as `DATEONLY` and returned as `YYYY-MM-DD` | Todo model and `serializeTodo` | Feature 5 FR-003 |
+| An invalid due date returns 400 with "Due date must be a valid date in YYYY-MM-DD format." | `parseDueDate` | Feature 5 FR-004 |
+| `dueDate: null` on update clears the date; omitting `dueDate` leaves it unchanged | Todo update | Feature 5 FR-005, FR-006 |
+| Incomplete todos with a due date before today use overdue styling in the browser | `isTodoOverdue` on the items dialog | Feature 5 FR-008 |

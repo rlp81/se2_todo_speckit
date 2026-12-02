@@ -1,6 +1,6 @@
 # Data Model Reference
 
-**Status:** current on `dev` after Feature 4.
+**Status:** current on `dev` after Feature 5.
 
 ## Tables
 
@@ -48,6 +48,7 @@
 | `listId` | INTEGER FK | Required; references `lists.id`; cascade delete |
 | `title` | STRING(255) | Required; trimmed; max 255 characters |
 | `completed` | BOOLEAN | Default `false` |
+| `dueDate` | DATEONLY | Nullable; optional calendar date (`YYYY-MM-DD`); `null` means no due date |
 | `userId` | INTEGER FK | Required; references `users.id`; set from the session |
 | `createdAt` | DATE | Sequelize timestamp |
 | `updatedAt` | DATE | Sequelize timestamp |

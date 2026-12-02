@@ -317,4 +317,127 @@ describe("Feature 3 — Todo List Item Management", () => {
       expect(again.status).toBe(404);
     });
   });
+
+  describe("US-5.1 — Set a due date when creating a todo", () => {
+    it("User adds a todo with a due date", async () => {
+      const { response: user } = await registerUser();
+      const list = await ownedList(user.body.token);
+      const response = await request(app)
+        .post(`/todo/lists/${list.id}/todos`)
+        .set("Authorization", `Bearer ${user.body.token}`)
+        .send({ title: "Buy milk", dueDate: "2026-07-15" });
+
+      expect(response.status).toBe(201);
+      expect(response.body.dueDate).toBe("2026-07-15");
+    });
+
+    it("User adds a todo without a due date", async () => {
+      const { response: user } = await registerUser();
+      const list = await ownedList(user.body.token);
+      const response = await request(app)
+        .post(`/todo/lists/${list.id}/todos`)
+        .set("Authorization", `Bearer ${user.body.token}`)
+        .send({ title: "Buy milk" });
+
+      expect(response.status).toBe(201);
+      expect(response.body.dueDate).toBeNull();
+    });
+
+    it("API rejects an invalid due date on create", async () => {
+      const { response: user } = await registerUser();
+      const list = await ownedList(user.body.token);
+      const response = await request(app)
+        .post(`/todo/lists/${list.id}/todos`)
+        .set("Authorization", `Bearer ${user.body.token}`)
+        .send({ title: "Task", dueDate: "not-a-date" });
+
+      expect(response.status).toBe(400);
+      expect(response.body.message).toBe("Due date must be a valid date in YYYY-MM-DD format.");
+      expect(await db.todo.count()).toBe(0);
+    });
+  });
+
+  describe("US-5.3 — Edit or clear a due date", () => {
+    it("User sets a due date when editing a todo", async () => {
+      const { response: user } = await registerUser();
+      const list = await ownedList(user.body.token);
+      const created = await request(app)
+        .post(`/todo/lists/${list.id}/todos`)
+        .set("Authorization", `Bearer ${user.body.token}`)
+        .send({ title: "Buy milk" });
+
+      const response = await request(app)
+        .put(`/todo/todos/${created.body.id}`)
+        .set("Authorization", `Bearer ${user.body.token}`)
+        .send({ dueDate: "2026-07-20" });
+
+      expect(response.status).toBe(200);
+      expect(response.body.dueDate).toBe("2026-07-20");
+    });
+
+    it("User clears a due date when editing a todo", async () => {
+      const { response: user } = await registerUser();
+      const list = await ownedList(user.body.token);
+      const created = await request(app)
+        .post(`/todo/lists/${list.id}/todos`)
+        .set("Authorization", `Bearer ${user.body.token}`)
+        .send({ title: "Buy milk", dueDate: "2026-07-20" });
+
+      const response = await request(app)
+        .put(`/todo/todos/${created.body.id}`)
+        .set("Authorization", `Bearer ${user.body.token}`)
+        .send({ dueDate: null });
+
+      expect(response.status).toBe(200);
+      expect(response.body.dueDate).toBeNull();
+    });
+
+    it("API rejects an invalid due date on update", async () => {
+      const { response: user } = await registerUser();
+      const list = await ownedList(user.body.token);
+      const created = await request(app)
+        .post(`/todo/lists/${list.id}/todos`)
+        .set("Authorization", `Bearer ${user.body.token}`)
+        .send({ title: "Buy milk", dueDate: "2026-07-20" });
+
+      const response = await request(app)
+        .put(`/todo/todos/${created.body.id}`)
+        .set("Authorization", `Bearer ${user.body.token}`)
+        .send({ dueDate: "2026-99-99" });
+
+      expect(response.status).toBe(400);
+      expect(response.body.message).toBe("Due date must be a valid date in YYYY-MM-DD format.");
+
+      const stored = await db.todo.findByPk(created.body.id);
+      expect(String(stored.dueDate).slice(0, 10)).toBe("2026-07-20");
+    });
+
+    it("User cannot set due date on another user's todo", async () => {
+      const { response: userA } = await registerUser();
+      const { response: userB } = await registerUser({
+        fName: "Bob",
+        lName: "Smith",
+        email: "bob@example.com",
+        username: "bob",
+      });
+      const secret = await db.list.create({ name: "Secret", userId: userB.body.userId });
+      const todo = await db.todo.create({
+        title: "Hidden task",
+        listId: secret.id,
+        userId: userB.body.userId,
+        completed: false,
+        dueDate: null,
+      });
+
+      const response = await request(app)
+        .put(`/todo/todos/${todo.id}`)
+        .set("Authorization", `Bearer ${userA.body.token}`)
+        .send({ dueDate: "2026-07-15" });
+
+      expect(response.status).toBe(404);
+      expect(response.body).toEqual({ message: `Todo with id=${todo.id} not found.` });
+      await todo.reload();
+      expect(todo.dueDate).toBeNull();
+    });
+  });
 });
