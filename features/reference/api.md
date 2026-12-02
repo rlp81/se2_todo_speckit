@@ -1,6 +1,6 @@
 # API Reference
 
-**Status:** current on `dev` after Feature 4.
+**Status:** current on `dev` after Feature 5.
 
 API mount path is `/todo` (see `backend/server.js`).
 
@@ -18,7 +18,7 @@ API mount path is `/todo` (see `backend/server.js`).
 | `DELETE` | `/todo/lists/:listId` | Yes | Delete an owned list and its todos |
 | `GET` | `/todo/lists/:listId/todos` | Yes | Todos in an owned list |
 | `POST` | `/todo/lists/:listId/todos` | Yes | Add a todo to an owned list |
-| `PUT` | `/todo/todos/:id` | Yes | Update an owned todo title and/or completed |
+| `PUT` | `/todo/todos/:id` | Yes | Update an owned todo title, completed, and/or due date |
 | `DELETE` | `/todo/todos/:id` | Yes | Delete an owned todo |
 | `GET` | `/todo/users/:id` | Yes | The caller's own profile |
 | `PUT` | `/todo/users/:id` | Yes | Update the caller's own profile |
@@ -69,9 +69,11 @@ List object: `id`, `name`, `userId`, `createdAt`, `updatedAt`.
 
 Cross-user list access: `404` `{ "message": "List with id=<id> not found." }`.
 
-Create todo: `{ "title": "Buy milk" }`. `userId` in the body is ignored. New todos are `completed: false`.
+Create todo: `{ "title": "Buy milk", "dueDate": "2026-07-15" }`. `dueDate` is optional; omit it or send `null` for no due date. `userId` in the body is ignored. New todos are `completed: false`.
 
-Todo object: `id`, `listId`, `title`, `completed`, `userId`, `createdAt`, `updatedAt`.
+Update todo accepts any combination of `title`, `completed`, and `dueDate`. `dueDate: null` clears the date. Omitting `dueDate` leaves the stored date unchanged. Invalid dates return `400` `{ "message": "Due date must be a valid date in YYYY-MM-DD format." }`.
+
+Todo object: `id`, `listId`, `title`, `completed`, `dueDate`, `userId`, `createdAt`, `updatedAt`. `dueDate` is `YYYY-MM-DD` or `null`.
 
 Todos are ordered incomplete first, then `createdAt` ascending.
 
