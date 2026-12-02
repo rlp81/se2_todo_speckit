@@ -1,6 +1,6 @@
 # API Reference
 
-**Status:** current on `dev` after Feature 2.
+**Status:** current on `dev` after Feature 3.
 
 API mount path is `/todo` (see `backend/server.js`).
 
@@ -15,7 +15,11 @@ API mount path is `/todo` (see `backend/server.js`).
 | `GET` | `/todo/lists` | Yes | Lists owned by the caller, alphabetical by name |
 | `POST` | `/todo/lists` | Yes | Create a list owned by the caller |
 | `PUT` | `/todo/lists/:listId` | Yes | Rename an owned list |
-| `DELETE` | `/todo/lists/:listId` | Yes | Delete an owned list |
+| `DELETE` | `/todo/lists/:listId` | Yes | Delete an owned list and its todos |
+| `GET` | `/todo/lists/:listId/todos` | Yes | Todos in an owned list |
+| `POST` | `/todo/lists/:listId/todos` | Yes | Add a todo to an owned list |
+| `PUT` | `/todo/todos/:id` | Yes | Update an owned todo title and/or completed |
+| `DELETE` | `/todo/todos/:id` | Yes | Delete an owned todo |
 
 ### `POST /todo/register`
 
@@ -62,6 +66,14 @@ Create and rename: `{ "name": "Groceries" }`. A `userId` in the body is ignored.
 List object: `id`, `name`, `userId`, `createdAt`, `updatedAt`.
 
 Cross-user list access: `404` `{ "message": "List with id=<id> not found." }`.
+
+Create todo: `{ "title": "Buy milk" }`. `userId` in the body is ignored. New todos are `completed: false`.
+
+Todo object: `id`, `listId`, `title`, `completed`, `userId`, `createdAt`, `updatedAt`.
+
+Todos are ordered incomplete first, then `createdAt` ascending.
+
+Cross-user todo access: `404` `{ "message": "Todo with id=<id> not found." }`.
 
 ## Conventions
 

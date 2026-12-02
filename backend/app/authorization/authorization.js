@@ -51,6 +51,20 @@ export const getAccessibleListOrNull = async (req, listId) => {
   return row ?? null;
 };
 
+export const getAccessibleTodoOrNull = async (req, todoId) => {
+  const id = parseInt(todoId, 10);
+
+  if (Number.isNaN(id)) {
+    return null;
+  }
+
+  const row = await db.todo.findOne({
+    where: { id, userId: req.user.id },
+  });
+
+  return row ?? null;
+};
+
 export const requireAdmin = (req, res, next) => {
   if (req.user?.role === "admin" || req.user?.role === "superadmin") {
     return next();
